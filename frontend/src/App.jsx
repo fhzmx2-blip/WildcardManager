@@ -1,5 +1,5 @@
-
 import { useCallback, useState } from "react";
+import "./App.css";
 
 import FileBrowser from "./components/FileBrowser";
 import BoxManager from "./components/BoxManager";
@@ -46,7 +46,7 @@ function App() {
             const results = await runDraw({
                 boxes: drawData.boxes,
                 edges: drawData.edges,
-                readText: relativePath => fileApi.readText(relativePath),
+                readText: (relativePath) => fileApi.readText(relativePath),
                 repeatCount,
                 simpleBlacklist,
                 mutualBlacklist,
@@ -62,26 +62,12 @@ function App() {
     };
 
     return (
-        <main>
-            <h1>WildcardManager3.0</h1>
+        <main className="app">
+            <header className="app-header">
+                <h1>WildcardManager3.0</h1>
 
-            <FileBrowser
-                selectedBoxId={selectedBoxId}
-                onFileRegistered={handleFileRegistered}
-            />
-
-            <BoxManager
-                selectedBoxId={selectedBoxId}
-                onSelectBox={setSelectedBoxId}
-                refreshKey={refreshKey}
-                onDrawDataChange={handleDrawDataChange}
-            />
-
-            <section className="draw-controls">
-                <h2>추첨</h2>
-
-                <label>
-                    반복 횟수
+                <section className="draw-controls">
+                    <span>횟수</span>
                     <input
                         type="number"
                         min="1"
@@ -91,31 +77,74 @@ function App() {
                             setRepeatCount(event.target.value);
                         }}
                     />
-                </label>
 
-                <button
-                    onClick={handleDraw}
-                    disabled={drawing}
-                >
-                    {drawing ? "추첨 중..." : "추첨 실행"}
-                </button>
+                    <button
+                        className="draw-button"
+                        onClick={handleDraw}
+                        disabled={drawing}
+                    >
+                        {drawing ? "실행 중..." : "실행"}
+                    </button>
+                </section>
+            </header>
 
-                {drawError && (
-                    <p className="box-manager-error">{drawError}</p>
-                )}
+            {drawError && (
+                <p className="draw-error">{drawError}</p>
+            )}
+
+            <section className="workspace-grid">
+                {/* 1열: 파일 로더 */}
+                <section className="workspace-column file-column">
+                    <h2>파일 불러오기</h2>
+
+                    <div className="column-content">
+                        <FileBrowser
+                            selectedBoxId={selectedBoxId}
+                            onFileRegistered={handleFileRegistered}
+                        />
+                    </div>
+                </section>
+
+                {/* 2열: 박스 관리자 */}
+                <section className="workspace-column box-column">
+                    <h2>박스</h2>
+
+                    <div className="column-content">
+                        <BoxManager
+                            selectedBoxId={selectedBoxId}
+                            onSelectBox={setSelectedBoxId}
+                            refreshKey={refreshKey}
+                            onDrawDataChange={handleDrawDataChange}
+                        />
+                    </div>
+                </section>
+
+                {/* 3열: 블랙리스트 */}
+                <section className="workspace-column blacklist-column">
+                    <h2>블랙리스트</h2>
+
+                    <div className="column-content">
+                        <BlacklistManager
+                            simpleBlacklist={simpleBlacklist}
+                            onSimpleBlacklistChange={setSimpleBlacklist}
+                            mutualBlacklist={mutualBlacklist}
+                            onMutualBlacklistChange={setMutualBlacklist}
+                            boxBlacklist={boxBlacklist}
+                            onBoxBlacklistChange={setBoxBlacklist}
+                            boxes={drawData.boxes}
+                        />
+                    </div>
+                </section>
+
+                {/* 4열: 결과 */}
+                <section className="workspace-column result-column">
+                    <h2>결과</h2>
+
+                    <div className="column-content">
+                        <DrawResults results={drawResults} />
+                    </div>
+                </section>
             </section>
-
-            <BlacklistManager
-                simpleBlacklist={simpleBlacklist}
-                onSimpleBlacklistChange={setSimpleBlacklist}
-                mutualBlacklist={mutualBlacklist}
-                onMutualBlacklistChange={setMutualBlacklist}
-                boxBlacklist={boxBlacklist}
-                onBoxBlacklistChange={setBoxBlacklist}
-                boxes={drawData.boxes}
-            />
-
-            <DrawResults results={drawResults} />
         </main>
     );
 }

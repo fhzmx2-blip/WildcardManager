@@ -116,6 +116,22 @@
                 }
             ],
             "blacklistTags": []
+        },
+        {
+            "id": "524e8d88-db5b-4d45-8180-01684a28277a",
+            "name": "새 Box",
+            "enabled": true,
+            "probability": 100,
+            "units": [],
+            "blacklistTags": []
+        },
+        {
+            "id": "150ae90b-8ed8-46a5-b115-24cea3219162",
+            "name": "새 Box",
+            "enabled": true,
+            "probability": 100,
+            "units": [],
+            "blacklistTags": []
         }
     ]
 }
