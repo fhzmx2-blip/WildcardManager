@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import {
     addEdge,
@@ -45,44 +46,71 @@ export default function useWorkspace(refreshKey, onError) {
             ...positions,
             [node.id]: node.position
         };
+
         setPositions(nextPositions);
         await saveWorkspace(nextPositions, edges);
     }, [positions, edges, saveWorkspace]);
 
     const handleEdgesChange = useCallback((changes) => {
         defaultOnEdgesChange(changes);
+
         const removedIds = changes
             .filter((change) => change.type === "remove")
             .map((change) => change.id);
+
         if (removedIds.length === 0) return;
 
         const removedSet = new Set(removedIds);
-        const nextEdges = edges.filter((edge) => !removedSet.has(edge.id));
+        const nextEdges = edges.filter(
+            (edge) => !removedSet.has(edge.id)
+        );
+
         setEdges(nextEdges);
         saveWorkspace(positions, nextEdges);
     }, [defaultOnEdgesChange, edges, positions, saveWorkspace, setEdges]);
 
     const isValidConnection = useCallback((connection) => {
         const { source, target } = connection;
+
         if (!source || !target || source === target) return false;
         if (source === END_ID || target === START_ID) return false;
-        if (edges.some((edge) => edge.source === source || edge.target === target)) {
-            return false;
-        }
 
+        // 새 연결과 출발점 또는 도착점이 겹치는 기존 연결은 교체 대상으로 제외
+        const remainingEdges = edges.filter(
+            (edge) =>
+                edge.source !== source &&
+                edge.target !== target
+        );
+
+        // 순환 연결 방지
         let current = target;
         const visited = new Set();
+
         while (current && !visited.has(current)) {
             if (current === source) return false;
+
             visited.add(current);
-            current = edges.find((edge) => edge.source === current)?.target;
+
+            current = remainingEdges.find(
+                (edge) => edge.source === current
+            )?.target;
         }
+
         return true;
     }, [edges]);
 
     const handleConnect = useCallback((connection) => {
         if (!isValidConnection(connection)) return;
-        const nextEdges = addEdge(connection, edges);
+
+        // 기존 출발 연결과 도착 연결을 제거한 뒤 새 연결 추가
+        const remainingEdges = edges.filter(
+            (edge) =>
+                edge.source !== connection.source &&
+                edge.target !== connection.target
+        );
+
+        const nextEdges = addEdge(connection, remainingEdges);
+
         setEdges(nextEdges);
         saveWorkspace(positions, nextEdges);
     }, [edges, isValidConnection, positions, saveWorkspace, setEdges]);
@@ -90,12 +118,16 @@ export default function useWorkspace(refreshKey, onError) {
     const removeNodeFromWorkspace = useCallback(async (nodeId) => {
         const nextPositions = { ...positions };
         delete nextPositions[nodeId];
-        const nextEdges = edges.filter((edge) =>
-            edge.source !== nodeId && edge.target !== nodeId
+
+        const nextEdges = edges.filter(
+            (edge) =>
+                edge.source !== nodeId &&
+                edge.target !== nodeId
         );
 
         setPositions(nextPositions);
         setEdges(nextEdges);
+
         await saveWorkspace(nextPositions, nextEdges);
     }, [positions, edges, saveWorkspace, setEdges]);
 

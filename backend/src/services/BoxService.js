@@ -30,9 +30,14 @@ class BoxService {
             );
 
             const data = JSON.parse(content);
+
             this.boxes = Array.isArray(data.boxes)
-                ? data.boxes
+                ? data.boxes.map((box) => ({
+                    probability: 100,
+                    ...box
+                }))
                 : [];
+
         } catch (error) {
             if (error.code !== "ENOENT") {
                 throw error;
@@ -84,6 +89,7 @@ class BoxService {
             id: randomUUID(),
             name,
             enabled: true,
+            probability: 100,
             units: [],
             blacklistTags: []
         };
@@ -110,6 +116,7 @@ class BoxService {
         const allowedFields = [
             "name",
             "enabled",
+            "probability",
             "units",
             "blacklistTags"
         ];
@@ -120,6 +127,14 @@ class BoxService {
             if (Object.hasOwn(updates, field)) {
                 updatedBox[field] = updates[field];
             }
+        }
+
+        if (
+            !Number.isInteger(updatedBox.probability) ||
+            updatedBox.probability < 0 ||
+            updatedBox.probability > 100
+        ) {
+            throw new Error("박스 확률은 0~100 사이의 정수여야 합니다.");
         }
 
         updatedBox.id = currentBox.id;

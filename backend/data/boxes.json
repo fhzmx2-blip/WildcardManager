@@ -1,47 +1,11 @@
 {
     "boxes": [
         {
+            "probability": 100,
             "id": "42384142-c4f7-49e0-aab4-3b993eaa5e67",
             "name": "1",
             "enabled": true,
             "units": [
-                {
-                    "id": "32c3eec4-7368-43cd-901e-17b647b92f7e",
-                    "type": "group",
-                    "name": "새 그룹",
-                    "enabled": true,
-                    "probability": 100,
-                    "extraTags": "",
-                    "units": [
-                        {
-                            "id": "e78aace9-4026-4bc2-aa3b-2c4bd3e63fc3",
-                            "type": "file",
-                            "fileName": "light.txt",
-                            "relativePath": "place/light.txt",
-                            "enabled": true,
-                            "probability": 100,
-                            "extraTags": ""
-                        },
-                        {
-                            "id": "d7779803-7d61-44e0-8d6b-badc8c0c588f",
-                            "type": "file",
-                            "fileName": "style0.2.txt",
-                            "relativePath": "style/style0.2.txt",
-                            "enabled": false,
-                            "probability": 50,
-                            "extraTags": "gj,sgasdhsdh,"
-                        },
-                        {
-                            "id": "275c6a6d-a2ce-47fc-af58-881eb4f970df",
-                            "type": "file",
-                            "fileName": "emotion.txt",
-                            "relativePath": "Etc/emotion.txt",
-                            "enabled": true,
-                            "probability": 100,
-                            "extraTags": ""
-                        }
-                    ]
-                },
                 {
                     "id": "dac93e89-509d-4ec5-a731-6620e5f87bdc",
                     "type": "file",
@@ -49,7 +13,7 @@
                     "relativePath": "place/time&weather.txt",
                     "enabled": true,
                     "probability": 100,
-                    "extraTags": ""
+                    "extraTags": "dfjhfjasdjadfj,"
                 },
                 {
                     "id": "601247b0-d095-4299-82c8-f7055447af58",
@@ -58,18 +22,28 @@
                     "relativePath": "place/place.txt",
                     "enabled": true,
                     "probability": 100,
-                    "extraTags": ""
+                    "extraTags": "agtasg,"
                 }
             ],
             "blacklistTags": []
         },
         {
+            "probability": 100,
             "id": "9947a835-5630-45ea-9ba9-2c1f17213900",
             "name": "2",
             "enabled": true,
             "units": [
                 {
                     "id": "dcfe2e64-42c2-4277-85bd-09e30c2a79a5",
+                    "type": "file",
+                    "fileName": "style0.7.txt",
+                    "relativePath": "style/style0.7.txt",
+                    "enabled": true,
+                    "probability": 100,
+                    "extraTags": ""
+                },
+                {
+                    "id": "27b26731-dbe3-4d1b-a0e5-7eb0f4a6f484",
                     "type": "file",
                     "fileName": "style0.7.txt",
                     "relativePath": "style/style0.7.txt",
@@ -85,12 +59,21 @@
                     "enabled": true,
                     "probability": 100,
                     "extraTags": ""
-                },
+                }
+            ],
+            "blacklistTags": []
+        },
+        {
+            "probability": 100,
+            "id": "52730362-74b7-4754-af0f-87d755ec3802",
+            "name": "3",
+            "enabled": true,
+            "units": [
                 {
-                    "id": "27b26731-dbe3-4d1b-a0e5-7eb0f4a6f484",
+                    "id": "7a265b2e-509b-4492-a497-d7a4c6c310ed",
                     "type": "file",
-                    "fileName": "style0.7.txt",
-                    "relativePath": "style/style0.7.txt",
+                    "fileName": "charEtc_L.txt",
+                    "relativePath": "character/charEtc_L.txt",
                     "enabled": true,
                     "probability": 100,
                     "extraTags": ""
@@ -99,10 +82,39 @@
             "blacklistTags": []
         },
         {
-            "id": "52730362-74b7-4754-af0f-87d755ec3802",
-            "name": "3",
+            "probability": 100,
+            "id": "592b8465-f8c8-4f70-a24d-388ac9bb77e1",
+            "name": "새 Box",
             "enabled": true,
-            "units": [],
+            "units": [
+                {
+                    "id": "8d5e99ff-a454-4056-9fff-369af3a7cd3e",
+                    "type": "file",
+                    "fileName": "testpose.txt",
+                    "relativePath": "temporary/testpose.txt",
+                    "enabled": true,
+                    "probability": 100,
+                    "extraTags": ""
+                },
+                {
+                    "id": "e1a94eaf-aea3-40fa-8b28-077bd0feaf1e",
+                    "type": "file",
+                    "fileName": "testpose.txt",
+                    "relativePath": "temporary/testpose.txt",
+                    "enabled": false,
+                    "probability": 100,
+                    "extraTags": ""
+                },
+                {
+                    "id": "0f3aa5de-9e1f-4a26-9df7-0c523caaff0e",
+                    "type": "file",
+                    "fileName": "testpose.txt",
+                    "relativePath": "temporary/testpose.txt",
+                    "enabled": false,
+                    "probability": 100,
+                    "extraTags": ""
+                }
+            ],
             "blacklistTags": []
         }
     ]

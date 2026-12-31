@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     Background,
@@ -25,7 +26,12 @@ const nodeTypes = {
     endpointNode: FlowEndpointNode
 };
 
-function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
+function BoxManager({
+                        selectedBoxId,
+                        onSelectBox,
+                        refreshKey,
+                        onDrawDataChange
+                    }) {
     const [error, setError] = useState("");
     const [editingUnit, setEditingUnit] = useState(null);
     const [editingGroup, setEditingGroup] = useState(null);
@@ -60,6 +66,14 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
         onError: setError
     });
 
+    // 추첨에 필요한 Box 및 연결 데이터를 App으로 전달합니다.
+    useEffect(() => {
+        onDrawDataChange?.({
+            boxes,
+            edges: workspace.edges
+        });
+    }, [boxes, workspace.edges, onDrawDataChange]);
+
     const handleRename = useCallback(async (boxId) => {
         const box = boxes.find((item) => item.id === boxId);
         if (!box) return;
@@ -85,6 +99,26 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
         }
     }, [boxes, updateBox]);
 
+    const handleProbabilityChange = useCallback(async (boxId, probability) => {
+        const value = Number(probability);
+
+        if (
+            !Number.isInteger(value) ||
+            value < 0 ||
+            value > 100
+        ) {
+            setError("박스 확률은 0~100 사이의 정수여야 합니다.");
+            return;
+        }
+
+        try {
+            setError("");
+            await updateBox(boxId, { probability: value });
+        } catch (requestError) {
+            setError(requestError.message || "박스 확률을 저장하지 못했습니다.");
+        }
+    }, [updateBox]);
+
     const handleDelete = useCallback(async (boxId) => {
         const box = boxes.find((item) => item.id === boxId);
         if (!box || !window.confirm(`"${box.name}" Box를 삭제하시겠습니까?`)) return;
@@ -92,12 +126,23 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
         try {
             await deleteBox(boxId);
             await workspace.removeNodeFromWorkspace(boxId);
-            if (selectedBoxId === boxId) onSelectBox(null);
+
+            if (selectedBoxId === boxId) {
+                onSelectBox(null);
+            }
+
             clearSelection();
         } catch (requestError) {
             setError(requestError.message || "Box를 삭제하지 못했습니다.");
         }
-    }, [boxes, deleteBox, workspace.removeNodeFromWorkspace, selectedBoxId, onSelectBox, clearSelection]);
+    }, [
+        boxes,
+        deleteBox,
+        workspace.removeNodeFromWorkspace,
+        selectedBoxId,
+        onSelectBox,
+        clearSelection
+    ]);
 
     const handleCreate = useCallback(async () => {
         try {
@@ -110,33 +155,50 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
 
     const handleEditUnit = useCallback((boxId, unitId, parentGroupId = null) => {
         const box = boxes.find((item) => item.id === boxId);
+
         const parentGroup = parentGroupId
-            ? box?.units?.find((item) => item.id === parentGroupId && item.type === "group")
+            ? box?.units?.find(
+                (item) => item.id === parentGroupId && item.type === "group"
+            )
             : null;
+
         const unit = parentGroup
             ? (parentGroup.units || []).find((item) => item.id === unitId)
             : box?.units?.find((item) => item.id === unitId);
 
-        if (unit) setEditingUnit({ boxId, unit, parentGroupId });
+        if (unit) {
+            setEditingUnit({ boxId, unit, parentGroupId });
+        }
     }, [boxes]);
 
     const handleEditGroup = useCallback((boxId, groupId) => {
         const box = boxes.find((item) => item.id === boxId);
-        const group = box?.units?.find((item) => item.id === groupId && item.type === "group");
-        if (group) setEditingGroup({ boxId, group });
+
+        const group = box?.units?.find(
+            (item) => item.id === groupId && item.type === "group"
+        );
+
+        if (group) {
+            setEditingGroup({ boxId, group });
+        }
     }, [boxes]);
 
     const handleSaveUnit = useCallback(async (settings) => {
         if (!editingUnit || savingUnit) return;
+
         try {
             setSavingUnit(true);
+
             const saved = await groupManager.saveFile(
                 editingUnit.boxId,
                 editingUnit.unit.id,
                 settings,
                 editingUnit.parentGroupId
             );
-            if (saved) setEditingUnit(null);
+
+            if (saved) {
+                setEditingUnit(null);
+            }
         } finally {
             setSavingUnit(false);
         }
@@ -144,14 +206,19 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
 
     const handleSaveGroup = useCallback(async (settings) => {
         if (!editingGroup || savingGroup) return;
+
         try {
             setSavingGroup(true);
+
             const saved = await groupManager.saveGroup(
                 editingGroup.boxId,
                 editingGroup.group.id,
                 settings
             );
-            if (saved) setEditingGroup(null);
+
+            if (saved) {
+                setEditingGroup(null);
+            }
         } finally {
             setSavingGroup(false);
         }
@@ -159,6 +226,7 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
 
     const handleNodeClick = useCallback((_, node) => {
         if (node.id === START_ID || node.id === END_ID) return;
+
         onSelectBox(node.id);
         clearSelection();
     }, [onSelectBox, clearSelection]);
@@ -196,14 +264,18 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
             data: {
                 name: box.name,
                 enabled: box.enabled,
+                probability: box.probability ?? 100,
                 units: box.units || [],
-                selectionGroupId: selection.selectionBoxId === box.id ? selection.selectionGroupId : null,
+                selectionGroupId: selection.selectionBoxId === box.id
+                    ? selection.selectionGroupId
+                    : null,
                 selectedUnitIds: selection.selectionBoxId === box.id
                     ? selection.selectedUnitIds
                     : [],
                 onRename: handleRename,
                 onToggle: handleToggle,
                 onDelete: handleDelete,
+                onProbabilityChange: handleProbabilityChange,
                 onEditUnit: handleEditUnit,
                 onEditGroup: handleEditGroup,
                 onSelectUnit: selection.selectUnit,
@@ -229,6 +301,7 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
         handleRename,
         handleToggle,
         handleDelete,
+        handleProbabilityChange,
         handleEditUnit,
         handleEditGroup,
         handleDropUnits,
@@ -243,20 +316,31 @@ function BoxManager({ selectedBoxId, onSelectBox, refreshKey }) {
 
     const handleRefresh = useCallback(() => {
         setError("");
-        return Promise.all([loadBoxes(), workspace.loadWorkspace()]);
+        return Promise.all([
+            loadBoxes(),
+            workspace.loadWorkspace()
+        ]);
     }, [loadBoxes, workspace.loadWorkspace]);
 
     return (
         <section className="box-workspace">
             <div className="box-workspace-header">
                 <h2>Box 작업 공간</h2>
+
                 <div className="box-workspace-actions">
-                    <button onClick={handleCreate}>Box 추가</button>
-                    <button onClick={handleRefresh} disabled={loading}>새로고침</button>
+                    <button onClick={handleCreate}>
+                        Box 추가
+                    </button>
+
+                    <button onClick={handleRefresh} disabled={loading}>
+                        새로고침
+                    </button>
                 </div>
             </div>
 
-            {error && <p className="box-manager-error">{error}</p>}
+            {error && (
+                <p className="box-manager-error">{error}</p>
+            )}
 
             {loading && boxes.length === 0 ? (
                 <p>Box 목록을 불러오는 중입니다.</p>

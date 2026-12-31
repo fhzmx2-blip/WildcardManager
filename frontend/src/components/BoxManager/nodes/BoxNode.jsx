@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Handle, Position } from "@xyflow/react";
 
 function UnitRow({ id, unit, data, groupId = null }) {
@@ -42,7 +43,7 @@ function UnitRow({ id, unit, data, groupId = null }) {
                 ? "클릭: 선택 / Ctrl+클릭: 다중 선택 / Shift+클릭: 범위 선택 / 더블클릭: 설정"
                 : "클릭: 선택 / 더블클릭: 설정 / 드래그: 이동 및 정렬"}
         >
-            📄 {displayName}
+            TXT {displayName}
             <span className="unit-info">{unit.enabled === false ? "OFF" : "ON"}</span>
             {!grouped && (
                 <span className="unit-info">· {unit.probability ?? 100}%</span>
@@ -53,11 +54,21 @@ function UnitRow({ id, unit, data, groupId = null }) {
 
 export default function BoxNode({ id, data, selected }) {
     const [collapsedGroups, setCollapsedGroups] = useState({});
+    const [probabilityDraft, setProbabilityDraft] = useState(
+        String(data.probability ?? 100)
+    );
+
     const units = data.units || [];
+
+    useEffect(() => {
+        setProbabilityDraft(String(data.probability ?? 100));
+    }, [data.probability]);
+
     const selectedUnits = data.selectionGroupId
         ? (units.find((unit) => unit.type === "group" && unit.id === data.selectionGroupId)?.units || [])
             .filter((unit) => data.selectedUnitIds.includes(unit.id))
         : units.filter((unit) => data.selectedUnitIds.includes(unit.id));
+
     const selectedFileCount = selectedUnits.filter((unit) => unit.type === "file").length;
     const selectedGroupCount = selectedUnits.filter((unit) => unit.type === "group").length;
 
@@ -80,6 +91,22 @@ export default function BoxNode({ id, data, selected }) {
         }));
     };
 
+    const saveProbability = () => {
+        const value = Number(probabilityDraft);
+
+        if (
+            probabilityDraft.trim() === "" ||
+            !Number.isInteger(value) ||
+            value < 0 ||
+            value > 100
+        ) {
+            setProbabilityDraft(String(data.probability ?? 100));
+            return;
+        }
+
+        data.onProbabilityChange(id, value);
+    };
+
     return (
         <div
             className={`box-node${selected ? " selected" : ""}`}
@@ -99,12 +126,36 @@ export default function BoxNode({ id, data, selected }) {
                 <button onClick={(event) => stopAndRun(event, data.onToggle)}>
                     {data.enabled ? "끄기" : "켜기"}
                 </button>
+
                 <button onClick={(event) => stopAndRun(event, data.onRename)}>
                     이름 변경
                 </button>
+
                 <button onClick={(event) => stopAndRun(event, data.onDelete)}>
                     삭제
                 </button>
+            </div>
+
+            <div className="box-node-probability nodrag">
+                <label>
+                    박스 확률
+                    <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value={probabilityDraft}
+                        onChange={(event) => setProbabilityDraft(event.target.value)}
+                        onBlur={saveProbability}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                                event.currentTarget.blur();
+                            }
+                        }}
+                        onClick={(event) => event.stopPropagation()}
+                    />
+                    %
+                </label>
             </div>
 
             {selectedUnits.length > 0 && (
@@ -114,11 +165,13 @@ export default function BoxNode({ id, data, selected }) {
                             그룹화
                         </button>
                     )}
+
                     {!data.selectionGroupId && selectedGroupCount > 0 && (
                         <button onClick={(event) => stopAndRun(event, data.onUngroupSelected)}>
                             그룹 해제
                         </button>
                     )}
+
                     <button
                         className="danger"
                         onClick={(event) => stopAndRun(event, data.onDeleteSelected)}
@@ -141,6 +194,7 @@ export default function BoxNode({ id, data, selected }) {
                     }
 
                     const collapsed = collapsedGroups[unit.id] === true;
+
                     return (
                         <div className="box-node-group" key={unit.id}>
                             <div
@@ -167,10 +221,15 @@ export default function BoxNode({ id, data, selected }) {
                                 >
                                     {collapsed ? "▶" : "▼"}
                                 </button>
-                                <span className="group-name">📁 {unit.name || "이름 없는 그룹"}</span>
+
+                                <span className="group-name">
+                                    그룹 {unit.name || "이름 없는 그룹"}
+                                </span>
+
                                 <span className={unit.enabled === false ? "status-off" : "status-on"}>
                                     {unit.enabled === false ? "OFF" : "ON"}
                                 </span>
+
                                 <span className="unit-info">{unit.probability ?? 100}%</span>
                             </div>
 

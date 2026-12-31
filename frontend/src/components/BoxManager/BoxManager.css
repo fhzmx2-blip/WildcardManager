@@ -1,3 +1,4 @@
+
 .box-workspace {
     display: flex;
     flex-direction: column;
@@ -215,8 +216,8 @@
     border-color: #39966e;
 }
 
-
 /* 그룹 및 선택 항목 도구 */
+
 .box-node-unit-actions {
     display: flex;
     flex-wrap: wrap;
@@ -316,6 +317,7 @@
 }
 
 /* 드래그 앤 드롭 영역 */
+
 .box-node-unit,
 .box-node-group-header {
     -webkit-user-drag: element;
@@ -339,4 +341,95 @@
 
 .box-node-group-file:active {
     cursor: grabbing;
+}
+
+.box-node-probability {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.box-node-probability label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.box-node-probability input {
+    width: 60px;
+    padding: 3px 5px;
+}
+
+/* 추첨 */
+
+.draw-controls {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.draw-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 12px;
+}
+
+.draw-controls input {
+    width: 70px;
+    padding: 6px;
+}
+
+.draw-controls button {
+    padding: 7px 14px;
+}
+
+.draw-results {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.draw-result-run {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.draw-result-box {
+    margin: 16px 0;
+}
+
+.draw-result-box ol {
+    padding-left: 24px;
+}
+
+.draw-result-box li {
+    margin-bottom: 12px;
+}
+
+.draw-result-source {
+    margin-bottom: 4px;
+    font-size: 0.9em;
+    color: #777;
+}
+
+.draw-result-box pre {
+    padding: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: rgba(128, 128, 128, 0.1);
+    border-radius: 4px;
+}
+
+.draw-result-prompt {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    padding: 10px;
+    font: inherit;
 }
