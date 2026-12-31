@@ -1,25 +1,32 @@
+
 import { useState } from "react";
+import FileBrowser from "./components/FileBrowser";
+import BoxManager from "./components/BoxManager";
 
 function App() {
-  const [message, setMessage] = useState("백엔드 응답 대기 중...");
+    const [selectedBoxId, setSelectedBoxId] = useState(null);
+    const [refreshKey, setRefreshKey] = useState(0);
 
-  const connectBackend = async () => {
-    try {
-      const response = await fetch("http://localhost:3000/");
-      const data = await response.text();
-      setMessage(data);
-    } catch (error) {
-      setMessage("백엔드 연결 실패: " + error.message);
-    }
-  };
+    const handleFileRegistered = () => {
+        setRefreshKey((current) => current + 1);
+    };
 
-  return (
-      <div style={{ padding: "30px" }}>
-        <h1>WildcardManager3.0</h1>
-        <button onClick={connectBackend}>백엔드 연결 테스트</button>
-        <p>{message}</p>
-      </div>
-  );
+    return (
+        <main>
+            <h1>WildcardManager3.0</h1>
+
+            <FileBrowser
+                selectedBoxId={selectedBoxId}
+                onFileRegistered={handleFileRegistered}
+            />
+
+            <BoxManager
+                selectedBoxId={selectedBoxId}
+                onSelectBox={setSelectedBoxId}
+                refreshKey={refreshKey}
+            />
+        </main>
+    );
 }
 
 export default App;

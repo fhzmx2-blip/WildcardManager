@@ -1,0 +1,219 @@
+
+.box-workspace {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+}
+
+.box-workspace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.box-workspace-header h2 {
+    margin: 0;
+}
+
+.box-workspace-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.box-flow-container {
+    width: 100%;
+    height: 720px;
+    min-height: 500px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #1e1e1e;
+}
+
+.box-node {
+    width: 260px;
+    overflow: hidden;
+    color: #eeeeee;
+    background: #303030;
+    border: 2px solid #666666;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.box-node.selected {
+    border-color: #4a9eff;
+    box-shadow: 0 0 0 1px #4a9eff;
+}
+
+.box-node-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: #424242;
+    border-bottom: 1px solid #555;
+}
+
+.status-on {
+    color: #65d98a;
+    font-weight: bold;
+}
+
+.status-off {
+    color: #ff7777;
+    font-weight: bold;
+}
+
+.box-node-actions {
+    display: flex;
+    gap: 4px;
+    padding: 7px;
+    border-bottom: 1px solid #555;
+}
+
+.box-node-actions button {
+    flex: 1;
+    padding: 4px 2px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.box-node-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.box-node-unit {
+    padding: 6px;
+    background: #414141;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+    user-select: none;
+    cursor: grab;
+}
+
+.box-node-unit:active {
+    cursor: grabbing;
+}
+
+.box-node-unit.unit-selected {
+    background: #28527a;
+    outline: 1px solid #4a9eff;
+}
+
+.unit-info {
+    margin-left: 8px;
+    font-size: 11px;
+    color: #bbbbbb;
+}
+
+.box-node-empty {
+    margin: 4px 0;
+    color: #aaaaaa;
+    text-align: center;
+}
+
+.box-manager-error {
+    color: #ff7777;
+}
+
+/* TXT 설정 창 */
+
+.unit-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.unit-modal {
+    width: 380px;
+    max-width: 90%;
+    padding: 24px;
+    border-radius: 10px;
+    background: #252525;
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.unit-modal h3 {
+    margin-top: 0;
+}
+
+.unit-modal > p {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.unit-modal > label {
+    display: block;
+    margin-bottom: 18px;
+}
+
+.unit-modal input[type="number"],
+.unit-modal textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    margin-top: 6px;
+}
+
+.unit-modal textarea {
+    resize: vertical;
+}
+
+.unit-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.unit-modal-actions button {
+    cursor: pointer;
+    padding: 7px 14px;
+}
+
+
+/* 시작 / 완료 블럭 */
+
+.flow-endpoint {
+    min-width: 130px;
+    padding: 18px 24px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    border: 2px solid transparent;
+    font-size: 14px;
+}
+
+.flow-endpoint strong {
+    font-size: 17px;
+}
+
+.flow-endpoint span {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.flow-start {
+    background: #245b83;
+    border-color: #367eae;
+}
+
+.flow-end {
+    background: #286b50;
+    border-color: #39966e;
+}
